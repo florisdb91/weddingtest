@@ -2155,8 +2155,9 @@ html[lang="th"] .about-gallery-toggle{letter-spacing:0;font-size:.88rem}
 }
 @media (prefers-reduced-motion:reduce){.about-gallery-arrow{transition:none}}
 
-/* v51 — mobiele fotogalerij: een groot portret met 18–20% van de
-   volgende foto in beeld. Desktop houdt de vier bestaande kaders. */
+/* v52 — mobiele fotogalerij: een groot portret én een compleet,
+   kleiner ingekaderd portret ernaast (geen afgesneden strook).
+   Desktop houdt de vier bestaande kaders. */
 @media (max-width:760px){
   /* Ook zonder JavaScript kan de bezoeker horizontaal door de foto's vegen. */
   .about-photos{
@@ -2166,7 +2167,7 @@ html[lang="th"] .about-gallery-toggle{letter-spacing:0;font-size:.88rem}
     -webkit-overflow-scrolling:touch;
   }
   .about-photos:not(.about-carousel-active) > .about-photo{
-    flex:0 0 78%;min-width:0;scroll-snap-align:start;
+    flex:0 0 62%;min-width:0;scroll-snap-align:start;
   }
   .about-photo:first-child{grid-column:auto}
   .about-photo:first-child .ph,.about-photo:nth-child(2) .ph{aspect-ratio:4/5}
@@ -2176,7 +2177,18 @@ html[lang="th"] .about-gallery-toggle{letter-spacing:0;font-size:.88rem}
     --gallery-gap:.65rem;max-width:none;touch-action:pan-y;
     user-select:none;-webkit-user-select:none;
   }
-  .about-carousel-track .about-photo{flex:0 0 78%}
+  /* Twee complete, rechthoekige fotokaders: 62% hoofdbeeld en
+     de overige ruimte een volledig zichtbare kleinere preview.
+     Ook de rechterrand van het tweede polaroid blijft in beeld. */
+  .about-carousel-track{align-items:center}
+  .about-carousel-track .about-photo{
+    flex:0 0 calc(38% - var(--gallery-gap) - .35rem);
+    max-width:none;
+  }
+  .about-carousel-track .about-photo:first-child{flex-basis:62%}
+  .about-carousel-track .about-photo:nth-child(2){
+    box-shadow:0 6px 17px rgba(88,60,68,.10);
+  }
   /* De twee ronde pijlen staan onder de foto, niet naast/over het portret. */
   .about-gallery-stage.is-carousel-ready{
     grid-template-columns:1fr 1fr;
@@ -3072,8 +3084,9 @@ rsvpForm.addEventListener('submit',async (evt)=>{
 </script>
 
 <script>
-/* v51 — vloeiende carousel met 4 desktopportretten en 1 groot mobiel
-   portret plus preview; 1 t/m 20 foto's, pijlen, pauzeren en swipe. */
+/* v52 — vloeiende carousel met 4 desktopportretten; mobiel een groot
+   portret naast een volledig zichtbaar kleiner portret.
+   1 t/m 20 foto's, pijlen, pauzeren en swipe blijven beschikbaar. */
 (() => {
   const gallery=document.getElementById('aboutGallery');
   const stage=document.getElementById('aboutGalleryStage');
@@ -3157,7 +3170,8 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     activeAnimations.forEach(animation=>animation.cancel());
     activeAnimations=[];
     updateBusy(false);
-    const starts=mobile.matches?[[offset,1]]:[[offset,4]];
+    // Mobile has a full small preview plus one reserve offscreen for the slide.
+    const starts=mobile.matches?[[offset,2]]:[[offset,4]];
     rows=starts.map(([start,count])=>makeRow(start,count));
     gallery.classList.add('about-carousel-active');
     stage.classList.add('is-carousel-ready');
@@ -3225,29 +3239,55 @@ rsvpForm.addEventListener('submit',async (evt)=>{
       return;
     }
     try{
-      const animations=rows.map(({track,start})=>{
+      const animations=[];
+      const settings={duration:SLIDE_MS,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'};
+      for(const {track,start} of rows){
+        // Mobile uses two DIFFERENT card sizes. Animate the card size along
+        // with the slide, so a complete small photo naturally grows into
+        // the next large portrait (and vice versa when going backwards).
+        let resizing=null,fromWidth=0,toWidth=0;
         if(direction<0){
-          // Nieuwe foto komt van links binnen; de rest schuift naar rechts.
-          track.insertBefore(makeCard(sourceAt(start-1)),track.firstElementChild);
+          const outgoing=track.firstElementChild;
+          const outgoingWidth=outgoing.getBoundingClientRect().width;
+          track.insertBefore(makeCard(sourceAt(start-1)),outgoing);
+          if(mobile.matches){
+            // Preserve the currently visible large portrait until the frame
+            // is animated; nth-child(2) would otherwise shrink it instantly.
+            outgoing.style.flexBasis=`${outgoingWidth}px`;
+            resizing=outgoing;
+            fromWidth=outgoingWidth;
+            toWidth=track.children[2].getBoundingClientRect().width;
+          }
+        }else if(mobile.matches){
+          resizing=track.children[1];
+          fromWidth=resizing.getBoundingClientRect().width;
+          toWidth=track.children[0].getBoundingClientRect().width;
         }
         const distance=cardDistance(track);
         if(distance<=0)throw new Error('Carousel width not ready');
         track.classList.add('is-moving');
-        return track.animate(direction>0?[
+        const movement=track.animate(direction>0?[
           {transform:'translate3d(0,0,0)'},
           {transform:`translate3d(-${distance}px,0,0)`}
         ]:[
           {transform:`translate3d(-${distance}px,0,0)`},
           {transform:'translate3d(0,0,0)'}
-        ],{duration:SLIDE_MS,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'});
-      });
+        ],settings);
+        animations.push(movement);
+        if(resizing){
+          animations.push(resizing.animate([
+            {flexBasis:`${fromWidth}px`},{flexBasis:`${toWidth}px`}
+          ],settings));
+        }
+      }
       activeAnimations=animations;
       await Promise.all(animations.map(animation=>animation.finished));
       if(token!==buildId)return;
       offset=(offset+direction+sources.length)%sources.length;
+      // Swap DOM after animation without a painted intermediate frame.
+      animations.forEach(animation=>animation.cancel());
       rows.forEach((row,i)=>{
         const {track,count}=row;
-        animations[i].cancel();
         const newStart=offset;
         if(direction>0){
           track.firstElementChild?.remove();
@@ -3255,8 +3295,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
         }else{
           track.lastElementChild?.remove();
         }
-        // Houd de rijpositie bij na IEDERE beweging. Zonder dit zou een
-        // terugklik na vooruit bladeren de verkeerde foto van links invoegen.
+        for(const child of track.children)child.style.flexBasis='';
         row.start=newStart;
         track.classList.remove('is-moving');
       });
