@@ -2123,6 +2123,38 @@ html[lang="th"] .sf-love-game-hint{font-size:.69rem}
 .about-gallery-toggle:hover,.about-gallery-toggle:focus-visible{opacity:1;color:var(--accent)}
 .about-gallery-toggle-icon{font-family:Arial,sans-serif;font-size:.75rem;line-height:1}
 html[lang="th"] .about-gallery-toggle{letter-spacing:0;font-size:.88rem}
+
+/* v50 — toegankelijke vorige/volgende-knoppen naast de galerij. Laat de
+   polaroids vrij: de pijlen zitten in een aparte, kleine zijstrook. */
+.about-gallery-stage{width:100%;max-width:65rem;margin-inline:auto}
+.about-gallery-stage.is-carousel-ready{
+  display:grid;
+  grid-template-columns:clamp(2rem,3.8vw,2.7rem) minmax(0,1fr) clamp(2rem,3.8vw,2.7rem);
+  column-gap:clamp(.17rem,.5vw,.4rem);
+  align-items:center;
+}
+.about-gallery-stage .about-photos{min-width:0;margin-inline:auto}
+.about-gallery-arrow{
+  display:none;align-items:center;justify-content:center;
+  width:clamp(2rem,3.8vw,2.7rem);height:clamp(2rem,3.8vw,2.7rem);
+  padding:0;border:1px solid rgba(125,15,26,.22);border-radius:50%;
+  background:rgba(255,253,252,.96);color:var(--accent-deep);
+  box-shadow:0 3px 11px rgba(80,48,54,.08);
+  cursor:pointer;touch-action:manipulation;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.about-gallery-stage.is-carousel-ready .about-gallery-arrow{display:flex}
+.about-gallery-arrow svg{width:1.2rem;height:1.2rem;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.about-gallery-arrow:hover,.about-gallery-arrow:focus-visible{background:#f8f2ed;border-color:rgba(125,15,26,.47);box-shadow:0 4px 14px rgba(80,48,54,.12)}
+.about-gallery-arrow:active{background:#f1e8e1}
+.about-gallery-arrow:disabled{opacity:.42;cursor:default}
+@media (max-width:760px){
+  .about-gallery-stage.is-carousel-ready{grid-template-columns:2rem minmax(0,1fr) 2rem;column-gap:.12rem}
+  .about-gallery-stage .about-gallery-arrow{width:2rem;height:2.25rem}
+  .about-gallery-stage .about-gallery-arrow svg{width:1.08rem;height:1.08rem}
+}
+@media (prefers-reduced-motion:reduce){.about-gallery-arrow{transition:none}}
+
 @media (max-width:760px){
   .about-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.55rem,2.4vw,1rem);max-width:33rem}
   .about-photo:first-child{grid-column:auto}
@@ -2340,11 +2372,15 @@ Loei 42000, Thailand</address><a class="map-link" href="https://www.google.com/m
   <img class="leaf leaf-tl" src="images/blad-rechtsboven.webp" alt="" aria-hidden="true" onerror="this.remove()">
   <img class="leaf leaf-br" src="images/blad-linksonder.webp" alt="" aria-hidden="true" onerror="this.remove()">
   <header class="details-title"><h2 id="aboutGalleryHeading" data-t="aboutTitle">About us</h2></header>
-  <div class="about-photos" id="aboutGallery" role="group" aria-labelledby="aboutGalleryHeading">
-    <figure class="about-photo"><div class="ph"><img src="images/over-ons-1.jpg" alt="" loading="lazy" decoding="async"></div></figure>
-    <figure class="about-photo"><div class="ph"><img src="images/over-ons-2.jpg" alt="" loading="lazy" decoding="async"></div></figure>
-    <figure class="about-photo"><div class="ph"><img src="images/over-ons-3.jpg" alt="" loading="lazy" decoding="async"></div></figure>
-    <figure class="about-photo"><div class="ph"><img src="images/over-ons-4.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+  <div class="about-gallery-stage" id="aboutGalleryStage">
+    <button class="about-gallery-arrow about-gallery-prev" id="aboutGalleryPrev" type="button" aria-controls="aboutGallery" aria-label="Previous photos" title="Previous photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>
+    <div class="about-photos" id="aboutGallery" role="group" aria-labelledby="aboutGalleryHeading">
+      <figure class="about-photo"><div class="ph"><img src="images/over-ons-1.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+      <figure class="about-photo"><div class="ph"><img src="images/over-ons-2.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+      <figure class="about-photo"><div class="ph"><img src="images/over-ons-3.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+      <figure class="about-photo"><div class="ph"><img src="images/over-ons-4.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+    </div>
+    <button class="about-gallery-arrow about-gallery-next" id="aboutGalleryNext" type="button" aria-controls="aboutGallery" aria-label="Next photos" title="Next photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
   </div>
   <div class="about-gallery-controls">
     <button class="about-gallery-toggle" id="aboutGalleryToggle" type="button" aria-pressed="false"><span class="about-gallery-toggle-icon" aria-hidden="true">❚❚</span><span id="aboutGalleryToggleLabel">Pause photos</span></button>
@@ -3006,16 +3042,17 @@ rsvpForm.addEventListener('submit',async (evt)=>{
 </script>
 
 <script>
-/* v49 — doorlopende fotocarousel met uitbreidbare bibliotheek (1 t/m 20).
-   Op desktop schuift een rij van 4 kaders één foto op; op mobiel schuiven de
-   twee rijen van 2 tegelijk. De foto's en kaders worden niet geknipt of gefadet.
-   Extra foto's: upload images/over-ons-5.jpg ... images/over-ons-20.jpg. */
+/* v50 — vloeiende fotocarousel met pijlen links/rechts en uitbreidbare
+   bibliotheek (1 t/m 20). Desktop: 4 foto's, mobiel: twee rijen van 2. */
 (() => {
   const gallery=document.getElementById('aboutGallery');
+  const stage=document.getElementById('aboutGalleryStage');
+  const prev=document.getElementById('aboutGalleryPrev');
+  const next=document.getElementById('aboutGalleryNext');
   const toggle=document.getElementById('aboutGalleryToggle');
   const toggleIcon=toggle?.querySelector('.about-gallery-toggle-icon');
   const toggleLabel=document.getElementById('aboutGalleryToggleLabel');
-  if(!gallery||!toggle||!toggleLabel)return;
+  if(!gallery||!stage||!prev||!next||!toggle||!toggleLabel)return;
   const sources=Array.from(gallery.querySelectorAll('.about-photo img'))
     .map(img=>img.getAttribute('src')).filter(Boolean);
   if(sources.length!==4)return;
@@ -3024,9 +3061,9 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   const SLIDE_MS=1150;
   const MAX_PHOTOS=20;
   const labels={
-    en:{pause:'Pause photos',play:'Resume photos'},
-    nl:{pause:'Pauzeer foto’s',play:'Laat foto’s wisselen'},
-    th:{pause:'หยุดสลับรูปชั่วคราว',play:'ให้รูปสลับต่อ'}
+    en:{pause:'Pause photos',play:'Resume photos',prev:'Previous photos',next:'Next photos'},
+    nl:{pause:'Pauzeer foto’s',play:'Laat foto’s wisselen',prev:'Vorige foto’s',next:'Volgende foto’s'},
+    th:{pause:'หยุดสลับรูปชั่วคราว',play:'ให้รูปสลับต่อ',prev:'รูปก่อนหน้า',next:'รูปถัดไป'}
   };
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobile=window.matchMedia('(max-width:760px)');
@@ -3040,16 +3077,25 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   let activeAnimations=[];
   let rows=[];
 
-  function updateToggle(){
+  function updateControls(){
     const lang=labels[document.documentElement.lang]||labels.en;
     toggleLabel.textContent=paused?lang.play:lang.pause;
     toggleIcon.textContent=paused?'▶':'❚❚';
     toggle.setAttribute('aria-pressed',String(paused));
+    for(const [button,label] of [[prev,lang.prev],[next,lang.next]]){
+      button.setAttribute('aria-label',label);
+      button.title=label;
+    }
   }
   const displayReady=()=>visible&&!document.hidden&&!paused;
   function syncTimer(){
     if(timer!==null){clearInterval(timer);timer=null;}
-    if(displayReady())timer=setInterval(rotate,INTERVAL_MS);
+    if(displayReady())timer=setInterval(()=>step(1,false),INTERVAL_MS);
+  }
+  function updateBusy(value){
+    busy=value;
+    prev.disabled=value;
+    next.disabled=value;
   }
   const sourceAt=index=>sources[((index%sources.length)+sources.length)%sources.length];
   function makeCard(src){
@@ -3071,7 +3117,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     viewport.className='about-carousel-row';
     const track=document.createElement('div');
     track.className='about-carousel-track';
-    // Eén extra foto buiten beeld, zodat de hele rij soepel kan doorschuiven.
+    // Een extra foto rechts buiten beeld voor vooruit schuiven.
     for(let i=0;i<=count;i++)track.appendChild(makeCard(sourceAt(start+i)));
     viewport.appendChild(track);
     return {viewport,track,count,start};
@@ -3080,15 +3126,15 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     buildId++;
     activeAnimations.forEach(animation=>animation.cancel());
     activeAnimations=[];
-    busy=false;
+    updateBusy(false);
     const starts=mobile.matches?[[offset,2],[offset+2,2]]:[[offset,4]];
     rows=starts.map(([start,count])=>makeRow(start,count));
     gallery.classList.add('about-carousel-active');
+    stage.classList.add('is-carousel-ready');
     gallery.replaceChildren(...rows.map(row=>row.viewport));
     syncTimer();
   }
-  // Controleert alleen of optionele bestanden bestaan: downloadt geen 16 grote
-  // foto's meteen. Kleine blokken beperken het aantal verzoeken op mobiel.
+  // Controleert optionele bestanden via HEAD; geen grote download van 16 foto's.
   async function exists(src){
     try{
       const response=await fetch(src,{method:'HEAD',cache:'no-store'});
@@ -3108,15 +3154,14 @@ rsvpForm.addEventListener('submit',async (evt)=>{
       batch.forEach((src,j)=>{if(status[j])found.push(src);});
     }
     sources.push(...found);
-    // De eerste vier foto's waren meteen zichtbaar. Vervang na het scannen
-    // uitsluitend de onzichtbare reservekaart, zodat foto 5 direct meedoet.
-    if(found.length && !busy){
-      rows.forEach(({track,count},i)=>{
-        const start=mobile.matches?(i===0?offset:offset+2):offset;
-        const last=track.lastElementChild?.querySelector('img');
-        if(last)last.src=sourceAt(start+count);
-      });
-    }
+    if(found.length&&!busy)refreshReserve();
+  }
+  function refreshReserve(){
+    rows.forEach(({track,count},i)=>{
+      const start=mobile.matches?(i===0?offset:offset+2):offset;
+      const last=track.lastElementChild?.querySelector('img');
+      if(last)last.src=sourceAt(start+count);
+    });
   }
   function preload(src){
     return new Promise(resolve=>{
@@ -3127,59 +3172,82 @@ rsvpForm.addEventListener('submit',async (evt)=>{
       if(img.complete)resolve(img.naturalWidth>0);
     });
   }
-  async function rotate(){
-    if(!displayReady()||busy)return;
-    busy=true;
+  function cardDistance(track){
+    const first=track.firstElementChild;
+    const second=first?.nextElementSibling;
+    return first&&second?second.getBoundingClientRect().left-first.getBoundingClientRect().left:0;
+  }
+  async function step(direction,manual){
+    if(busy||document.hidden||(!manual&&!displayReady()))return;
+    updateBusy(true);
     const token=buildId;
-    // Controleer of de beelden aan het rechteruiteinde klaar staan.
-    // Bij twee mobiele rijen wordt de volgende foto van rij 1 al getoond
-    // in rij 2, zodat de opeenvolging van de vier foto's klopt.
-    const incoming=rows.map(({track})=>track.lastElementChild?.querySelector('img')?.src).filter(Boolean);
+    const incoming=rows.map(({track,start})=>
+      direction>0?track.lastElementChild?.querySelector('img')?.src:sourceAt(start-1)).filter(Boolean);
     const ready=await Promise.all(incoming.map(preload));
     if(token!==buildId)return;
-    if(!displayReady()||ready.some(ok=>!ok)){busy=false;return;}
-    if(reduceMotion.matches || typeof rows[0]?.track.animate!=='function'){
-      // Oudere browsers blijven bruikbaar: zij krijgen een directe wissel.
-      offset=(offset+1)%sources.length;
+    if(ready.some(ok=>!ok)||(!manual&&!displayReady())){
+      updateBusy(false);return;
+    }
+    // Op oudere browsers en bij 'Verminder beweging' direct wisselen.
+    if(reduceMotion.matches||typeof rows[0]?.track.animate!=='function'){
+      offset=(offset+direction+sources.length)%sources.length;
       buildRows();
       return;
     }
     try{
-      const animations=rows.map(({track})=>{
-        const first=track.firstElementChild;
-        const second=first?.nextElementSibling;
-        const distance=first&&second?second.getBoundingClientRect().left-first.getBoundingClientRect().left:0;
+      const animations=rows.map(({track,start})=>{
+        if(direction<0){
+          // Nieuwe foto komt van links binnen; de rest schuift naar rechts.
+          track.insertBefore(makeCard(sourceAt(start-1)),track.firstElementChild);
+        }
+        const distance=cardDistance(track);
         if(distance<=0)throw new Error('Carousel width not ready');
         track.classList.add('is-moving');
-        return track.animate([
+        return track.animate(direction>0?[
           {transform:'translate3d(0,0,0)'},
           {transform:`translate3d(-${distance}px,0,0)`}
+        ]:[
+          {transform:`translate3d(-${distance}px,0,0)`},
+          {transform:'translate3d(0,0,0)'}
         ],{duration:SLIDE_MS,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'});
       });
       activeAnimations=animations;
       await Promise.all(animations.map(animation=>animation.finished));
       if(token!==buildId)return;
-      // Verplaats het eerste (verdwenen) kaartje en zet de track in dezelfde
-      // frame op nul terug: geen zichtbare sprong bij het rondgaan van de reeks.
-      offset=(offset+1)%sources.length;
-      rows.forEach(({track,start,count},i)=>{
-        const animation=animations[i];
-        animation.cancel();
-        const first=track.firstElementChild;
-        if(first)first.remove();
-        const nextStart=(mobile.matches?(i===0?offset:offset+2):offset);
-        track.appendChild(makeCard(sourceAt(nextStart+count)));
+      offset=(offset+direction+sources.length)%sources.length;
+      rows.forEach((row,i)=>{
+        const {track,count}=row;
+        animations[i].cancel();
+        const newStart=mobile.matches?(i===0?offset:offset+2):offset;
+        if(direction>0){
+          track.firstElementChild?.remove();
+          track.appendChild(makeCard(sourceAt(newStart+count)));
+        }else{
+          track.lastElementChild?.remove();
+        }
+        // Houd de rijpositie bij na IEDERE beweging. Zonder dit zou een
+        // terugklik na vooruit bladeren de verkeerde foto van links invoegen.
+        row.start=newStart;
         track.classList.remove('is-moving');
       });
+      refreshReserve();
     }catch{
       if(token===buildId)buildRows();
     }finally{
-      if(token===buildId){activeAnimations=[];busy=false;}
+      if(token===buildId){activeAnimations=[];updateBusy(false);}
     }
   }
+  function navigate(direction){
+    if(busy)return;
+    // Handmatig klikken blijft ook werken tijdens een pauze.
+    syncTimer();
+    void step(direction,true);
+  }
+  prev.addEventListener('click',()=>navigate(-1));
+  next.addEventListener('click',()=>navigate(1));
   toggle.addEventListener('click',()=>{
     paused=!paused;
-    updateToggle();syncTimer();
+    updateControls();syncTimer();
   });
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&busy)buildRows();
@@ -3193,12 +3261,12 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   const onScreenChange=()=>buildRows();
   if(typeof mobile.addEventListener==='function')mobile.addEventListener('change',onScreenChange);
   else if(typeof mobile.addListener==='function')mobile.addListener(onScreenChange);
-  new MutationObserver(updateToggle).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(updateControls).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if(typeof reduceMotion.addEventListener==='function'){
     reduceMotion.addEventListener('change',()=>{
       paused=reduceMotion.matches;
       if(busy)buildRows();
-      updateToggle();syncTimer();
+      updateControls();syncTimer();
     });
   }
   buildRows();
@@ -3209,7 +3277,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
       syncTimer();
     },{threshold:.12}).observe(gallery);
   }else{visible=true;discoverExtraPhotos();syncTimer();}
-  updateToggle();
+  updateControls();
 })();
 </script>
 
