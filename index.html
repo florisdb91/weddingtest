@@ -2155,12 +2155,42 @@ html[lang="th"] .about-gallery-toggle{letter-spacing:0;font-size:.88rem}
 }
 @media (prefers-reduced-motion:reduce){.about-gallery-arrow{transition:none}}
 
+/* v51 — mobiele fotogalerij: een groot portret met 18–20% van de
+   volgende foto in beeld. Desktop houdt de vier bestaande kaders. */
 @media (max-width:760px){
-  .about-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.55rem,2.4vw,1rem);max-width:33rem}
+  /* Ook zonder JavaScript kan de bezoeker horizontaal door de foto's vegen. */
+  .about-photos{
+    display:flex;gap:.65rem;overflow-x:auto;overflow-y:hidden;
+    width:100%;max-width:none;min-width:0;
+    scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .about-photos:not(.about-carousel-active) > .about-photo{
+    flex:0 0 78%;min-width:0;scroll-snap-align:start;
+  }
   .about-photo:first-child{grid-column:auto}
   .about-photo:first-child .ph,.about-photo:nth-child(2) .ph{aspect-ratio:4/5}
-  .about-photos.about-carousel-active{--gallery-gap:clamp(.55rem,2.4vw,1rem);max-width:33rem}
-  .about-carousel-track .about-photo{flex-basis:calc((100% - var(--gallery-gap)) / 2)}
+  /* De automatische carousel gebruikt haar eigen verborgen viewport. */
+  .about-photos.about-carousel-active{
+    display:block;overflow:visible;scroll-snap-type:none;
+    --gallery-gap:.65rem;max-width:none;touch-action:pan-y;
+    user-select:none;-webkit-user-select:none;
+  }
+  .about-carousel-track .about-photo{flex:0 0 78%}
+  /* De twee ronde pijlen staan onder de foto, niet naast/over het portret. */
+  .about-gallery-stage.is-carousel-ready{
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:'photos photos' 'previous next';
+    column-gap:1rem;row-gap:.36rem;
+  }
+  .about-gallery-stage .about-photos{grid-area:photos}
+  .about-gallery-stage .about-gallery-prev{grid-area:previous;justify-self:end}
+  .about-gallery-stage .about-gallery-next{grid-area:next;justify-self:start}
+  .about-gallery-stage .about-gallery-arrow{
+    width:2.65rem;height:2.65rem;min-width:2.65rem;min-height:2.65rem;
+  }
+  .about-gallery-stage .about-gallery-arrow svg{width:1.2rem;height:1.2rem}
+  .about-carousel-row{padding:.35rem .15rem .55rem}
 }
 @media (max-width:360px){
   .about-photos{gap:.52rem}
@@ -3042,8 +3072,8 @@ rsvpForm.addEventListener('submit',async (evt)=>{
 </script>
 
 <script>
-/* v50 — vloeiende fotocarousel met pijlen links/rechts en uitbreidbare
-   bibliotheek (1 t/m 20). Desktop: 4 foto's, mobiel: twee rijen van 2. */
+/* v51 — vloeiende carousel met 4 desktopportretten en 1 groot mobiel
+   portret plus preview; 1 t/m 20 foto's, pijlen, pauzeren en swipe. */
 (() => {
   const gallery=document.getElementById('aboutGallery');
   const stage=document.getElementById('aboutGalleryStage');
@@ -3127,7 +3157,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     activeAnimations.forEach(animation=>animation.cancel());
     activeAnimations=[];
     updateBusy(false);
-    const starts=mobile.matches?[[offset,2],[offset+2,2]]:[[offset,4]];
+    const starts=mobile.matches?[[offset,1]]:[[offset,4]];
     rows=starts.map(([start,count])=>makeRow(start,count));
     gallery.classList.add('about-carousel-active');
     stage.classList.add('is-carousel-ready');
@@ -3158,7 +3188,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   }
   function refreshReserve(){
     rows.forEach(({track,count},i)=>{
-      const start=mobile.matches?(i===0?offset:offset+2):offset;
+      const start=offset;
       const last=track.lastElementChild?.querySelector('img');
       if(last)last.src=sourceAt(start+count);
     });
@@ -3218,7 +3248,7 @@ rsvpForm.addEventListener('submit',async (evt)=>{
       rows.forEach((row,i)=>{
         const {track,count}=row;
         animations[i].cancel();
-        const newStart=mobile.matches?(i===0?offset:offset+2):offset;
+        const newStart=offset;
         if(direction>0){
           track.firstElementChild?.remove();
           track.appendChild(makeCard(sourceAt(newStart+count)));
@@ -3245,6 +3275,24 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   }
   prev.addEventListener('click',()=>navigate(-1));
   next.addEventListener('click',()=>navigate(1));
+  /* Swipen is alleen op telefoons/tablets actief. Geen preventDefault:
+     verticaal scrollen blijft daardoor normaal werken. */
+  let touchStart=null;
+  gallery.addEventListener('pointerdown',event=>{
+    if(!mobile.matches||event.pointerType!=='touch'||!event.isPrimary)return;
+    touchStart={id:event.pointerId,x:event.clientX,y:event.clientY};
+  },{passive:true});
+  gallery.addEventListener('pointerup',event=>{
+    if(!touchStart||event.pointerId!==touchStart.id)return;
+    const dx=event.clientX-touchStart.x;
+    const dy=event.clientY-touchStart.y;
+    touchStart=null;
+    if(Math.abs(dx)>=Math.max(32,gallery.clientWidth*.11)&&Math.abs(dx)>Math.abs(dy)*1.25){
+      navigate(dx<0?1:-1);
+    }
+  },{passive:true});
+  gallery.addEventListener('pointercancel',()=>{touchStart=null;},{passive:true});
+  gallery.addEventListener('lostpointercapture',()=>{touchStart=null;},{passive:true});
   toggle.addEventListener('click',()=>{
     paused=!paused;
     updateControls();syncTimer();
