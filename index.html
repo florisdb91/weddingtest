@@ -2057,8 +2057,9 @@ html[lang="th"] .sf-love-game-hint{font-size:.69rem}
 @media(prefers-reduced-motion:reduce){.sf-love-play{transition:none!important}}
 
 
-/* v47 — vier foto's in een verfijnd raster, met rustige wisselanimatie.
-   Desktop: vier naast elkaar. Mobiel: twee bij twee, nooit één lange kolom. */
+/* v49 — vloeiende fotocarousel. Vier zichtbare foto's blijven in de originele
+   polaroid-kaders: op desktop één bewegende rij, op mobiel twee rijen van twee.
+   De fotobibliotheek tot 20 JPG-bestanden en de pauzeknop blijven ongewijzigd. */
 .about-photos{
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:clamp(.65rem,1.75vw,1.25rem);
@@ -2079,12 +2080,35 @@ html[lang="th"] .sf-love-game-hint{font-size:.69rem}
   width:100%;height:100%;object-fit:cover;
   user-select:none;-webkit-user-drag:none;
 }
-.about-photo .ph img.about-photo-next{
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .85s ease-in-out;
+/* Vóór JavaScript staat een gewone galerij met vier foto's, zonder animaties. */
+.about-photos.about-carousel-active{
+  --gallery-gap:clamp(.65rem,1.75vw,1.25rem);
+  display:block;
+  width:100%;
+  max-width:62rem;
 }
-.about-photo .ph img.about-photo-next.is-visible{opacity:1}
+.about-carousel-row{
+  box-sizing:border-box;
+  width:100%;
+  overflow:hidden;
+  padding:.55rem .28rem .65rem;
+}
+.about-carousel-row + .about-carousel-row{margin-top:calc(var(--gallery-gap) - .55rem)}
+.about-carousel-track{
+  display:flex;
+  gap:var(--gallery-gap);
+  align-items:stretch;
+  transform:translate3d(0,0,0);
+}
+.about-carousel-track .about-photo{
+  flex:0 0 calc((100% - 3 * var(--gallery-gap)) / 4);
+  min-width:0;
+  box-sizing:border-box;
+  margin:0;
+  background:var(--paper);
+}
+.about-carousel-track .about-photo .ph{aspect-ratio:4/5}
+.about-carousel-track.is-moving{will-change:transform}
 .about-gallery-controls{
   width:100%;display:flex;justify-content:center;align-items:center;
   margin:.95rem auto 0;
@@ -2103,13 +2127,16 @@ html[lang="th"] .about-gallery-toggle{letter-spacing:0;font-size:.88rem}
   .about-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.55rem,2.4vw,1rem);max-width:33rem}
   .about-photo:first-child{grid-column:auto}
   .about-photo:first-child .ph,.about-photo:nth-child(2) .ph{aspect-ratio:4/5}
+  .about-photos.about-carousel-active{--gallery-gap:clamp(.55rem,2.4vw,1rem);max-width:33rem}
+  .about-carousel-track .about-photo{flex-basis:calc((100% - var(--gallery-gap)) / 2)}
 }
 @media (max-width:360px){
   .about-photos{gap:.52rem}
   .about-photo{padding:.25rem}
+  .about-photos.about-carousel-active{--gallery-gap:.52rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .about-photo .ph img.about-photo-next{transition:none}
+  .about-carousel-track.is-moving{will-change:auto}
 }
 
 </style>
@@ -2314,10 +2341,10 @@ Loei 42000, Thailand</address><a class="map-link" href="https://www.google.com/m
   <img class="leaf leaf-br" src="images/blad-linksonder.webp" alt="" aria-hidden="true" onerror="this.remove()">
   <header class="details-title"><h2 id="aboutGalleryHeading" data-t="aboutTitle">About us</h2></header>
   <div class="about-photos" id="aboutGallery" role="group" aria-labelledby="aboutGalleryHeading">
-    <figure class="about-photo"><div class="ph"><img class="about-photo-current" src="images/over-ons-1.jpg" alt="" loading="lazy" decoding="async"><img class="about-photo-next" alt="" aria-hidden="true" decoding="async"></div></figure>
-    <figure class="about-photo"><div class="ph"><img class="about-photo-current" src="images/over-ons-2.jpg" alt="" loading="lazy" decoding="async"><img class="about-photo-next" alt="" aria-hidden="true" decoding="async"></div></figure>
-    <figure class="about-photo"><div class="ph"><img class="about-photo-current" src="images/over-ons-3.jpg" alt="" loading="lazy" decoding="async"><img class="about-photo-next" alt="" aria-hidden="true" decoding="async"></div></figure>
-    <figure class="about-photo"><div class="ph"><img class="about-photo-current" src="images/over-ons-4.jpg" alt="" loading="lazy" decoding="async"><img class="about-photo-next" alt="" aria-hidden="true" decoding="async"></div></figure>
+    <figure class="about-photo"><div class="ph"><img src="images/over-ons-1.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+    <figure class="about-photo"><div class="ph"><img src="images/over-ons-2.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+    <figure class="about-photo"><div class="ph"><img src="images/over-ons-3.jpg" alt="" loading="lazy" decoding="async"></div></figure>
+    <figure class="about-photo"><div class="ph"><img src="images/over-ons-4.jpg" alt="" loading="lazy" decoding="async"></div></figure>
   </div>
   <div class="about-gallery-controls">
     <button class="about-gallery-toggle" id="aboutGalleryToggle" type="button" aria-pressed="false"><span class="about-gallery-toggle-icon" aria-hidden="true">❚❚</span><span id="aboutGalleryToggleLabel">Pause photos</span></button>
@@ -2979,39 +3006,39 @@ rsvpForm.addEventListener('submit',async (evt)=>{
 </script>
 
 <script>
-/* v48 — uitbreidbare fotobibliotheek zonder aanpassingen aan JavaScript.
-   Upload images/over-ons-5.jpg ... images/over-ons-20.jpg naar GitHub.
-   Alleen het bestaan van de extra bestanden wordt via HEAD gecontroleerd;
-   hun daadwerkelijke afbeeldingsinhoud wordt pas voor een wissel geladen. */
+/* v49 — doorlopende fotocarousel met uitbreidbare bibliotheek (1 t/m 20).
+   Op desktop schuift een rij van 4 kaders één foto op; op mobiel schuiven de
+   twee rijen van 2 tegelijk. De foto's en kaders worden niet geknipt of gefadet.
+   Extra foto's: upload images/over-ons-5.jpg ... images/over-ons-20.jpg. */
 (() => {
-  const gallery = document.getElementById('aboutGallery');
-  const toggle = document.getElementById('aboutGalleryToggle');
-  const toggleIcon = toggle?.querySelector('.about-gallery-toggle-icon');
-  const toggleLabel = document.getElementById('aboutGalleryToggleLabel');
-  if (!gallery || !toggle || !toggleLabel) return;
+  const gallery=document.getElementById('aboutGallery');
+  const toggle=document.getElementById('aboutGalleryToggle');
+  const toggleIcon=toggle?.querySelector('.about-gallery-toggle-icon');
+  const toggleLabel=document.getElementById('aboutGalleryToggleLabel');
+  if(!gallery||!toggle||!toggleLabel)return;
+  const sources=Array.from(gallery.querySelectorAll('.about-photo img'))
+    .map(img=>img.getAttribute('src')).filter(Boolean);
+  if(sources.length!==4)return;
 
-  const frames = Array.from(gallery.querySelectorAll('.about-photo')).map(frame => ({
-    current:frame.querySelector('.about-photo-current'),
-    next:frame.querySelector('.about-photo-next')
-  }));
-  if(frames.length!==4 || frames.some(frame=>!frame.current||!frame.next))return;
-  // De eerste vier foto's staan al in de HTML en verschijnen direct.
-  const sources = frames.map(frame=>frame.current.getAttribute('src'));
-  const MAX_PHOTOS=20;
   const INTERVAL_MS=8500;
-  const FADE_MS=1350;
+  const SLIDE_MS=1150;
+  const MAX_PHOTOS=20;
   const labels={
     en:{pause:'Pause photos',play:'Resume photos'},
     nl:{pause:'Pauzeer foto’s',play:'Laat foto’s wisselen'},
     th:{pause:'หยุดสลับรูปชั่วคราว',play:'ให้รูปสลับต่อ'}
   };
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile=window.matchMedia('(max-width:760px)');
   let paused=reduceMotion.matches;
   let visible=false;
-  let order=0;
+  let offset=0;
   let busy=false;
   let timer=null;
   let discoveryStarted=false;
+  let buildId=0;
+  let activeAnimations=[];
+  let rows=[];
 
   function updateToggle(){
     const lang=labels[document.documentElement.lang]||labels.en;
@@ -3024,13 +3051,50 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     if(timer!==null){clearInterval(timer);timer=null;}
     if(displayReady())timer=setInterval(rotate,INTERVAL_MS);
   }
-  // Kleine HEAD-controle: mobiele bezoekers downloaden geen ongebruikte foto's.
+  const sourceAt=index=>sources[((index%sources.length)+sources.length)%sources.length];
+  function makeCard(src){
+    const figure=document.createElement('figure');
+    figure.className='about-photo';
+    const photo=document.createElement('div');
+    photo.className='ph';
+    const img=document.createElement('img');
+    img.src=src;
+    img.alt='';
+    img.loading='lazy';
+    img.decoding='async';
+    photo.appendChild(img);
+    figure.appendChild(photo);
+    return figure;
+  }
+  function makeRow(start,count){
+    const viewport=document.createElement('div');
+    viewport.className='about-carousel-row';
+    const track=document.createElement('div');
+    track.className='about-carousel-track';
+    // Eén extra foto buiten beeld, zodat de hele rij soepel kan doorschuiven.
+    for(let i=0;i<=count;i++)track.appendChild(makeCard(sourceAt(start+i)));
+    viewport.appendChild(track);
+    return {viewport,track,count,start};
+  }
+  function buildRows(){
+    buildId++;
+    activeAnimations.forEach(animation=>animation.cancel());
+    activeAnimations=[];
+    busy=false;
+    const starts=mobile.matches?[[offset,2],[offset+2,2]]:[[offset,4]];
+    rows=starts.map(([start,count])=>makeRow(start,count));
+    gallery.classList.add('about-carousel-active');
+    gallery.replaceChildren(...rows.map(row=>row.viewport));
+    syncTimer();
+  }
+  // Controleert alleen of optionele bestanden bestaan: downloadt geen 16 grote
+  // foto's meteen. Kleine blokken beperken het aantal verzoeken op mobiel.
   async function exists(src){
     try{
       const response=await fetch(src,{method:'HEAD',cache:'no-store'});
       if(!response.ok)return false;
-      const contentType=(response.headers.get('content-type')||'').toLowerCase();
-      return contentType ? contentType.startsWith('image/') : /\.(jpe?g|png|webp)$/i.test(response.url);
+      const type=(response.headers.get('content-type')||'').toLowerCase();
+      return type?type.startsWith('image/'):/\.(jpe?g|png|webp)$/i.test(response.url);
     }catch{return false;}
   }
   async function discoverExtraPhotos(){
@@ -3038,15 +3102,23 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     discoveryStarted=true;
     const candidates=Array.from({length:MAX_PHOTOS-4},(_,i)=>'images/over-ons-'+(i+5)+'.jpg');
     const found=[];
-    // Maximaal vier kleine verzoeken tegelijk; controleer pas wanneer de galerij in beeld komt.
     for(let i=0;i<candidates.length;i+=4){
       const batch=candidates.slice(i,i+4);
-      const statuses=await Promise.all(batch.map(exists));
-      batch.forEach((source,index)=>{if(statuses[index])found.push(source);});
+      const status=await Promise.all(batch.map(exists));
+      batch.forEach((src,j)=>{if(status[j])found.push(src);});
     }
     sources.push(...found);
+    // De eerste vier foto's waren meteen zichtbaar. Vervang na het scannen
+    // uitsluitend de onzichtbare reservekaart, zodat foto 5 direct meedoet.
+    if(found.length && !busy){
+      rows.forEach(({track,count},i)=>{
+        const start=mobile.matches?(i===0?offset:offset+2):offset;
+        const last=track.lastElementChild?.querySelector('img');
+        if(last)last.src=sourceAt(start+count);
+      });
+    }
   }
-  function load(src){
+  function preload(src){
     return new Promise(resolve=>{
       const img=new Image();
       img.onload=()=>resolve(true);
@@ -3058,40 +3130,78 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   async function rotate(){
     if(!displayReady()||busy)return;
     busy=true;
-    const nextOrder=(order+1)%sources.length;
-    // Vier foto's blijven in beeld; per wissel schuift de fotoreeks één plek op.
-    const nextSources=frames.map((_,i)=>sources[(i+nextOrder)%sources.length]);
-    const loaded=await Promise.all(nextSources.map(load));
-    if(!displayReady()||loaded.some(result=>!result)){busy=false;return;}
-    frames.forEach((frame,i)=>{frame.next.src=nextSources[i];});
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      frames.forEach((frame,i)=>{
-        setTimeout(()=>frame.next.classList.add('is-visible'),i*65);
+    const token=buildId;
+    // Controleer of de beelden aan het rechteruiteinde klaar staan.
+    // Bij twee mobiele rijen wordt de volgende foto van rij 1 al getoond
+    // in rij 2, zodat de opeenvolging van de vier foto's klopt.
+    const incoming=rows.map(({track})=>track.lastElementChild?.querySelector('img')?.src).filter(Boolean);
+    const ready=await Promise.all(incoming.map(preload));
+    if(token!==buildId)return;
+    if(!displayReady()||ready.some(ok=>!ok)){busy=false;return;}
+    if(reduceMotion.matches || typeof rows[0]?.track.animate!=='function'){
+      // Oudere browsers blijven bruikbaar: zij krijgen een directe wissel.
+      offset=(offset+1)%sources.length;
+      buildRows();
+      return;
+    }
+    try{
+      const animations=rows.map(({track})=>{
+        const first=track.firstElementChild;
+        const second=first?.nextElementSibling;
+        const distance=first&&second?second.getBoundingClientRect().left-first.getBoundingClientRect().left:0;
+        if(distance<=0)throw new Error('Carousel width not ready');
+        track.classList.add('is-moving');
+        return track.animate([
+          {transform:'translate3d(0,0,0)'},
+          {transform:`translate3d(-${distance}px,0,0)`}
+        ],{duration:SLIDE_MS,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'});
       });
-    }));
-    setTimeout(()=>{
-      frames.forEach((frame,i)=>{
-        frame.current.src=nextSources[i];
-        frame.next.classList.remove('is-visible');
+      activeAnimations=animations;
+      await Promise.all(animations.map(animation=>animation.finished));
+      if(token!==buildId)return;
+      // Verplaats het eerste (verdwenen) kaartje en zet de track in dezelfde
+      // frame op nul terug: geen zichtbare sprong bij het rondgaan van de reeks.
+      offset=(offset+1)%sources.length;
+      rows.forEach(({track,start,count},i)=>{
+        const animation=animations[i];
+        animation.cancel();
+        const first=track.firstElementChild;
+        if(first)first.remove();
+        const nextStart=(mobile.matches?(i===0?offset:offset+2):offset);
+        track.appendChild(makeCard(sourceAt(nextStart+count)));
+        track.classList.remove('is-moving');
       });
-      order=nextOrder;
-      busy=false;
-    },FADE_MS);
+    }catch{
+      if(token===buildId)buildRows();
+    }finally{
+      if(token===buildId){activeAnimations=[];busy=false;}
+    }
   }
-
   toggle.addEventListener('click',()=>{
     paused=!paused;
     updateToggle();syncTimer();
   });
-  document.addEventListener('visibilitychange',syncTimer);
-  window.addEventListener('pagehide',()=>{if(timer!==null){clearInterval(timer);timer=null;}});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&busy)buildRows();
+    syncTimer();
+  });
+  window.addEventListener('pagehide',()=>{
+    if(timer!==null){clearInterval(timer);timer=null;}
+    if(busy)buildRows();
+  });
   window.addEventListener('pageshow',syncTimer);
+  const onScreenChange=()=>buildRows();
+  if(typeof mobile.addEventListener==='function')mobile.addEventListener('change',onScreenChange);
+  else if(typeof mobile.addListener==='function')mobile.addListener(onScreenChange);
   new MutationObserver(updateToggle).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if(typeof reduceMotion.addEventListener==='function'){
     reduceMotion.addEventListener('change',()=>{
-      paused=reduceMotion.matches;updateToggle();syncTimer();
+      paused=reduceMotion.matches;
+      if(busy)buildRows();
+      updateToggle();syncTimer();
     });
   }
+  buildRows();
   if('IntersectionObserver' in window){
     new IntersectionObserver(entries=>{
       visible=entries.some(entry=>entry.isIntersecting);
