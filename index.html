@@ -2520,7 +2520,7 @@ Loei 42000, Thailand</address><a class="map-link" href="https://www.google.com/m
   <p class="about-text" data-t="aboutText">We hope to see you at our wedding and apologize if we are not able to deliver this invitation personally.</p>
   <div class="wedding-signoff" aria-label="Wedding sign-off">
     <span class="signoff-lead" data-t="signoffLead">With love,</span>
-    <span class="signoff-names couple-title" aria-label="Siriya Im-erb and Floris de Beer"><span class="couple-person"><span class="couple-first" data-t="coupleFirst">Siriya</span><span class="couple-surname" data-t="coupleSurnameSiriya">Im-erb</span></span><span class="couple-join" data-t="coupleJoin">and</span><span class="couple-person"><span class="couple-given" data-t="coupleLast">Floris</span><span class="couple-surname" data-t="coupleSurname">de Beer</span></span></span>
+    <span class="signoff-names couple-title" aria-label="Saiparn and Floris"><span class="couple-person"><span class="couple-first" data-t="miniCardFirst">Saiparn</span></span><span class="couple-join" data-t="miniCardJoin">and</span><span class="couple-person"><span class="couple-given" data-t="miniCardLast">Floris</span></span></span>
   </div>
 </div>
 </section>
@@ -2824,6 +2824,11 @@ function setLang(lang){
   document.querySelectorAll('.couple-title, .mini-card-title').forEach(el=>{
     el.setAttribute('aria-label', coupleName);
   });
+  // Alleen de afsluiting toont de voornamen zoals op de mini-kaart.
+  const signoffNameLabel = document.querySelector('.wedding-signoff .signoff-names');
+  if(signoffNameLabel){
+    signoffNameLabel.setAttribute('aria-label', `${L[lang].miniCardFirst} ${L[lang].miniCardJoin} ${L[lang].miniCardLast}`);
+  }
   document.querySelectorAll("[data-ph]").forEach(el=>{
     const key=el.dataset.ph;
     if(L[lang] && L[lang][key] !== undefined) el.placeholder=L[lang][key];
