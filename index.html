@@ -2394,10 +2394,10 @@ html.photo-lightbox-open{scrollbar-gutter:auto;overflow:hidden}
       <div class="photo-slot" aria-label="Foto in polaroid">
         <img src="images/tekening.png" alt="Foto van Siriya en Floris" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='images/tekening.webp';}else{this.onerror=null;this.src='images/foto-placeholder.svg';this.classList.add('placeholder');}">
       </div>
-      <div class="mini-card-title" aria-label="Siriya Im-erb and Floris de Beer">
-        <span class="mini-name"><span class="mini-first" data-t="coupleFirst">Siriya</span><span class="mini-surname" data-t="coupleSurnameSiriya">Im-erb</span></span>
-        <span class="mini-join" data-t="coupleJoin">and</span>
-        <span class="mini-name"><span class="mini-last" data-t="coupleLast">Floris</span><span class="mini-surname" data-t="coupleSurname">de Beer</span></span>
+      <div class="mini-card-title" aria-label="Saiparn and Floris">
+        <span class="mini-name"><span class="mini-first" data-t="miniCardFirst">Saiparn</span></span>
+        <span class="mini-join" data-t="miniCardJoin">and</span>
+        <span class="mini-name"><span class="mini-last" data-t="miniCardLast">Floris</span></span>
       </div>
       <div class="heart-live" role="text">
         <span class="heart-top">Save the</span>
@@ -2605,7 +2605,7 @@ Loei 42000, Thailand</address><a class="map-link" href="https://www.google.com/m
 const L = {
 
   en:{
-    coupleFirst:"Siriya", coupleJoin:"and", coupleLast:"Floris", coupleSurname:"de Beer", coupleSurnameSiriya:"Im-erb", introJoin:"&",
+    coupleFirst:"Siriya", coupleJoin:"and", coupleLast:"Floris", coupleSurname:"de Beer", coupleSurnameSiriya:"Im-erb", introJoin:"&", miniCardFirst:"Saiparn", miniCardJoin:"and", miniCardLast:"Floris",
     parentSurasak:"Mr. Surasak Im-erb",
     parentNuanyai:"Mrs. Nuanyai Im-erb",
     parentNorbertus:"Mr. Norbertus de Beer",
@@ -2674,7 +2674,7 @@ const L = {
   },
 
   nl:{
-    coupleFirst:"Siriya", coupleJoin:"en", coupleLast:"Floris", coupleSurname:"de Beer", coupleSurnameSiriya:"Im-erb", introJoin:"&",
+    coupleFirst:"Siriya", coupleJoin:"en", coupleLast:"Floris", coupleSurname:"de Beer", coupleSurnameSiriya:"Im-erb", introJoin:"&", miniCardFirst:"Saiparn", miniCardJoin:"en", miniCardLast:"Floris",
     parentSurasak:"Mr. Surasak Im-erb",
     parentNuanyai:"Mrs. Nuanyai Im-erb",
     parentNorbertus:"Mr. Norbertus de Beer",
@@ -2743,7 +2743,7 @@ const L = {
   },
 
   th:{
-    coupleFirst:"สิริยา", coupleJoin:"และ", coupleLast:"ฟลอริส", coupleSurname:"เดอ เบียร์", coupleSurnameSiriya:"อิ่มเอิบ", introJoin:"และ",
+    coupleFirst:"สิริยา", coupleJoin:"และ", coupleLast:"ฟลอริส", coupleSurname:"เดอ เบียร์", coupleSurnameSiriya:"อิ่มเอิบ", introJoin:"และ", miniCardFirst:"สายป่าน", miniCardJoin:"และ", miniCardLast:"ฟลอริส",
     parentSurasak:"นาย สุรศักดิ์ อิ่มเอิบ",
     parentNuanyai:"นาง นวลใย อิ่มเอิบ",
     parentNorbertus:"นาย นอร์เบอร์ตัส เดอ เบียร์",
