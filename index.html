@@ -3760,10 +3760,10 @@ rsvpForm.addEventListener('submit',async (evt)=>{
     <div id="sfLoveGame" class="sf-love-game" hidden>
       <p class="sf-love-game-eyebrow" id="sfLoveGameEyebrow">A little extra secret</p>
       <h2 class="sf-love-game-title" id="sfLoveGameTitle" tabindex="-1">Love Flight</h2>
-      <p class="sf-love-game-intro" id="sfLoveGameIntro">Help Floris fly through the flower arches and bring his heart to Siriya. Bas is cheering him on!</p>
+      <p class="sf-love-game-intro" id="sfLoveGameIntro">Help Floris fly through the flower arches and bring his heart to Saiparn. Bas is cheering him on!</p>
       <div id="sfLoveGameBoard" class="sf-love-game-board" aria-label="Love Flight game" role="group">
         <canvas id="sfLoveFlightCanvas" class="sf-love-flight-canvas" width="600" height="370" tabindex="0" aria-label="Tap or press Space to flap and dodge the flowers"></canvas>
-        <div class="sf-flight-hud" aria-hidden="true"><span id="sfLoveFlightRoute">FLORIS ♡ SIRIYA</span><span class="sf-flight-counter" id="sfLoveFlightCounter">0 / 5</span></div>
+        <div class="sf-flight-hud" aria-hidden="true"><span id="sfLoveFlightRoute">FLORIS ♡ SAIPARN</span><span class="sf-flight-counter" id="sfLoveFlightCounter">0 / 5</span></div>
         <div class="sf-flight-screen" id="sfLoveFlightScreen">
           <p class="sf-flight-screen-label" id="sfLoveFlightLabel">A LITTLE LOVE ADVENTURE</p>
           <p class="sf-flight-screen-title" id="sfLoveFlightHeadline">Ready to deliver the heart?</p>
@@ -3827,20 +3827,20 @@ rsvpForm.addEventListener('submit',async (evt)=>{
   const N=5, WORLD_WIDTH=600, PLAYER_X=138;
   const translations={
     en:{eyebrow:'A secret just for you',title:'Love is in the air',message:'You found our little secret! We are so happy to share our special day with you.',names:'Siriya & Floris',date:'27 March 2027',close:'Close surprise',
-      play:'Play our little game',gameEyebrow:'A little extra secret',gameTitle:'Love Flight',gameIntro:'Help Floris fly through the flower arches and bring his heart to Siriya. Bas is cheering him on!',
+      play:'Play our little game',gameEyebrow:'A little extra secret',gameTitle:'Love Flight',gameIntro:'Help Floris fly through the flower arches and bring his heart to Saiparn. Bas is cheering him on!',
       gameHint:'Tap the game, or press Space, ↑ or W to flap.',win:'Achievement unlocked: Love at first sight! ♥',back:'← Back to surprise',restart:'Play again',
-      board:'Love Flight. Tap or press Space to fly past the flowers and deliver a heart to Siriya.',route:'FLORIS ♡ SIRIYA',progress:'Flowers passed',
-      readyLabel:'A LITTLE LOVE ADVENTURE',ready:'Ready to deliver the heart?',start:'Start flying ♡',failLabel:'ONE MORE TRY',fail:'Bas believes in you!',retry:'Try again ♡',pauseLabel:'TAKE YOUR TIME',pause:'Ready to keep flying?',resume:'Continue ♡',endLabel:'LOVE DELIVERED',end:'You made it to Siriya!',again:'Fly again ♡'},
+      board:'Love Flight. Tap or press Space to fly past the flowers and deliver a heart to Saiparn.',route:'FLORIS ♡ SAIPARN',progress:'Flowers passed',
+      readyLabel:'A LITTLE LOVE ADVENTURE',ready:'Ready to deliver the heart?',start:'Start flying ♡',failLabel:'ONE MORE TRY',fail:'Bas believes in you!',retry:'Try again ♡',pauseLabel:'TAKE YOUR TIME',pause:'Ready to keep flying?',resume:'Continue ♡',endLabel:'LOVE DELIVERED',end:'You made it to Saiparn!',again:'Fly again ♡'},
     nl:{eyebrow:'Een geheimpje voor jou',title:'Liefde hangt in de lucht',message:'Je hebt ons kleine geheim ontdekt! Wat fijn dat we deze bijzondere dag met je mogen delen.',names:'Siriya & Floris',date:'27 maart 2027',close:'Sluit de verrassing',
-      play:'Speel ons geheime spelletje',gameEyebrow:'Nog een klein geheimpje',gameTitle:'Liefdesvlucht',gameIntro:'Help Floris langs de bloemen vliegen om zijn hartje bij Siriya te brengen. Bas moedigt hem aan!',
+      play:'Speel ons geheime spelletje',gameEyebrow:'Nog een klein geheimpje',gameTitle:'Liefdesvlucht',gameIntro:'Help Floris langs de bloemen vliegen om zijn hartje bij Saiparn te brengen. Bas moedigt hem aan!',
       gameHint:'Tik op het spel of druk op Spatie, ↑ of W om te vliegen.',win:'Ontgrendeld: Liefde op het eerste gezicht! ♥',back:'← Terug naar verrassing',restart:'Opnieuw spelen',
-      board:'Liefdesvlucht. Tik of druk op Spatie om langs bloemen te vliegen en het hartje aan Siriya te geven.',route:'FLORIS ♡ SIRIYA',progress:'Bloemen gepasseerd',
-      readyLabel:'EEN KLEIN LIEFDESAVONTUUR',ready:'Klaar om het hartje te brengen?',start:'Begin met vliegen ♡',failLabel:'NOG EEN KEER',fail:'Bas gelooft in je!',retry:'Probeer opnieuw ♡',pauseLabel:'ALLE TIJD',pause:'Klaar om verder te vliegen?',resume:'Ga verder ♡',endLabel:'HARTJE BEZORGD',end:'Je hebt Siriya bereikt!',again:'Vlieg nog een keer ♡'},
+      board:'Liefdesvlucht. Tik of druk op Spatie om langs bloemen te vliegen en het hartje aan Saiparn te geven.',route:'FLORIS ♡ SAIPARN',progress:'Bloemen gepasseerd',
+      readyLabel:'EEN KLEIN LIEFDESAVONTUUR',ready:'Klaar om het hartje te brengen?',start:'Begin met vliegen ♡',failLabel:'NOG EEN KEER',fail:'Bas gelooft in je!',retry:'Probeer opnieuw ♡',pauseLabel:'ALLE TIJD',pause:'Klaar om verder te vliegen?',resume:'Ga verder ♡',endLabel:'HARTJE BEZORGD',end:'Je hebt Saiparn bereikt!',again:'Vlieg nog een keer ♡'},
     th:{eyebrow:'ความลับเล็ก ๆ สำหรับคุณ',title:'ความรักอบอวลอยู่ในอากาศ',message:'คุณค้นพบความลับเล็ก ๆ ของเราแล้ว! เราดีใจที่ได้แบ่งปันวันพิเศษนี้กับคุณ',names:'สิริยา และ ฟลอริส',date:'27 มีนาคม พ.ศ. 2570',close:'ปิดข้อความพิเศษ',
-      play:'เล่นเกมลับของเรา',gameEyebrow:'ความลับพิเศษอีกอย่าง',gameTitle:'เที่ยวบินแห่งรัก',gameIntro:'ช่วยฟลอริสบินผ่านซุ้มดอกไม้เพื่อนำหัวใจไปให้สิริยา โดยมีบาสคอยเชียร์',
+      play:'เล่นเกมลับของเรา',gameEyebrow:'ความลับพิเศษอีกอย่าง',gameTitle:'เที่ยวบินแห่งรัก',gameIntro:'ช่วยฟลอริสบินผ่านซุ้มดอกไม้เพื่อนำหัวใจไปให้สายป่าน โดยมีบาสคอยเชียร์',
       gameHint:'แตะที่เกม หรือกด Space, ↑ หรือ W เพื่อบินขึ้น',win:'ปลดล็อกแล้ว: รักแรกพบ! ♥',back:'← กลับไปที่ข้อความ',restart:'เล่นอีกครั้ง',
-      board:'เกมบินส่งหัวใจ แตะหน้าจอหรือกดปุ่ม Space เพื่อบินผ่านดอกไม้ไปหาสิริยา',route:'ฟลอริส ♡ สิริยา',progress:'ผ่านซุ้มดอกไม้',
-      readyLabel:'การผจญภัยแห่งความรัก',ready:'พร้อมส่งหัวใจหรือยัง?',start:'เริ่มบิน ♡',failLabel:'ลองอีกครั้ง',fail:'บาสเป็นกำลังใจให้นะ!',retry:'ลองใหม่ ♡',pauseLabel:'พักสักครู่',pause:'พร้อมบินต่อหรือยัง?',resume:'บินต่อ ♡',endLabel:'ส่งหัวใจสำเร็จ',end:'คุณไปถึงสิริยาแล้ว!',again:'บินอีกครั้ง ♡'}
+      board:'เกมบินส่งหัวใจ แตะหน้าจอหรือกดปุ่ม Space เพื่อบินผ่านดอกไม้ไปหาสายป่าน',route:'ฟลอริส ♡ สายป่าน',progress:'ผ่านซุ้มดอกไม้',
+      readyLabel:'การผจญภัยแห่งความรัก',ready:'พร้อมส่งหัวใจหรือยัง?',start:'เริ่มบิน ♡',failLabel:'ลองอีกครั้ง',fail:'บาสเป็นกำลังใจให้นะ!',retry:'ลองใหม่ ♡',pauseLabel:'พักสักครู่',pause:'พร้อมบินต่อหรือยัง?',resume:'บินต่อ ♡',endLabel:'ส่งหัวใจสำเร็จ',end:'คุณไปถึงสายป่านแล้ว!',again:'บินอีกครั้ง ♡'}
   };
   let current=translations.en,gameOpen=false;
   let secretOpenedAt=-Infinity; // Guard against the fifth mobile tap activating an overlay button.
